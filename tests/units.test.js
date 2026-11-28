@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { convert, categoryOf, format, parseQuery, table, CATEGORIES } from '../src/units.js';
+
+const close = (a, b, t = 1e-6) => assert.ok(Math.abs(a - b) <= t * Math.max(1, Math.abs(b)), `${a} vs ${b}`);
+test('km to miles', () => close(convert(10, 'km', 'mi'), 6.213712));
+test('feet to meters', () => close(convert(100, 'ft', 'm'), 30.48));
+test('pounds to kilograms', () => close(convert(150, 'lb', 'kg'), 68.0388555));
+test('us gallon to litres', () => close(convert(1, 'gal', 'l'), 3.785411784));
+test('knots to km/h', () => close(convert(10, 'kn', 'km/h'), 18.52));
+test('days to hours', () => assert.equal(convert(2, 'd', 'h'), 48));
+test('decimal and binary data differ', () => { assert.equal(convert(1, 'GB', 'MB'), 1000); assert.equal(convert(1, 'GiB', 'MiB'), 1024); close(convert(1, 'GiB', 'GB'), 1.073741824); });
+test('temperature known points', () => { close(convert(0, 'C', 'F'), 32); close(convert(100, 'C', 'F'), 212); close(convert(-40, 'F', 'C'), -40); close(convert(0, 'K', 'C'), -273.15); });
+test('round trip across every category', () => { for (const [c, d] of Object.entries(CATEGORIES)) { const us = Object.keys(d.units); for (const a of us) for (const b of us) close(convert(convert(7.5, a, b), b, a), 7.5, 1e-9); assert.ok(c); } });
+test('cross category is rejected', () => assert.throws(() => convert(1, 'kg', 'm'), /Cannot convert kg to m/));
+test('unknown unit is rejected', () => { assert.throws(() => convert(1, 'zz', 'm'), /Unknown unit: zz/); assert.throws(() => convert(1, 'm', 'zz'), /Unknown unit: zz/); });
+test('NaN is rejected', () => assert.throws(() => convert(NaN, 'm', 'km'), /Not a number/));
+test('categoryOf', () => { assert.equal(categoryOf('mph'), 'speed'); assert.equal(categoryOf('nope'), undefined); });
+test('format trims noise', () => { assert.equal(format(0.1 + 0.2), '0.3'); assert.equal(format(0), '0'); assert.equal(format(1234567.891234), '1234570'); assert.match(format(1e-9), /e-9/); });
+test('parseQuery', () => { assert.deepEqual(parseQuery('5 km to mi'), { value: 5, from: 'km', to: 'mi' }); assert.deepEqual(parseQuery('-40 F in C'), { value: -40, from: 'F', to: 'C' }); assert.throws(() => parseQuery('hello')); });
+test('table lists other units of the category', () => { const t = table(1, 'km'); assert.ok(t.find((r) => r.unit === 'mi')); assert.ok(!t.find((r) => r.unit === 'km')); assert.equal(t.length, Object.keys(CATEGORIES.length.units).length - 1); });
