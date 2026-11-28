@@ -1,0 +1,1 @@
+{ "name": "metrix", "version": "1.0.0", "description": "Unit converter for length, mass, volume, area, speed, time, data and temperature with a quick text query.", "type": "module", "scripts": { "test": "node --test", "start": "python3 -m http.server 8814" }, "license": "MIT" }

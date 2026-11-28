@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Metrix</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>metrix<span>/</span></h1><button id="theme" aria-label="Toggle theme">◐</button></header>
+<main><nav id="cats"></nav>
+<section class="conv"><div class="field"><input id="val" type="number" step="any" value="42.195" aria-label="Value"><select id="from" aria-label="From unit"></select></div><button id="swap" aria-label="Swap">⇄</button><div class="field out"><div id="res" class="res"></div><select id="to" aria-label="To unit"></select></div></section>
+<input id="q" placeholder="or type: 5 km to mi" aria-label="Quick query"><p id="err" class="err"></p>
+<section><h2>All conversions</h2><div id="grid" class="grid"></div></section></main>
+<script type="module" src="app.js"></script></body></html>
